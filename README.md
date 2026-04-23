@@ -1,3 +1,57 @@
+# Hasil
+
+### Penambahan API
+
+```
+userRoutes.GET("/:id", middlewares.Authenticate(jwtService), userController.GetUserByID)
+```
+Di `modules/user/routes.go` untuk mendapatkan User dengan UUID nya.
+
+### Challenge A -- `GET /users/:id`
+
+> Ambil satu user berdasarkan ID. Kembalikan `404` jika tidak ditemukan.
+
+**Hasil Challenge A**
+
+```
+❯ curl -s -X POST http://localhost:8888/api/auth/login -H "Content-Type: application/json" -d '{"email":"user1234@gmail.com","password":"user1234"}'
+{"status":true,"message":"success login","data":{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTE3M2VkYzUtYTA1OC00NWZhLTkyZGEtNTFmNjBlMDdlNmM5Iiwicm9sZSI6InVzZXIiLCJpc3MiOiJUZW1wbGF0ZSIsImV4cCI6MTc3Njk2NjA2MywiaWF0IjoxNzc2OTY1MTYzfQ.sJ56ylKbmdNPzyyE94lcV4CGC0DEaHlhWEzJQEniibE","refresh_token":"aTAiWunuFfsoc0hQQ3MQphBLie8/+MTu4MMopA+mBgg=","role":"user"}}% 
+
+❯ curl -s -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTE3M2VkYzUtYTA1OC00NWZhLTkyZGEtNTFmNjBlMDdlNmM5Iiwicm9sZSI6InVzZXIiLCJpc3MiOiJUZW1wbGF0ZSIsImV4cCI6MTc3Njk2NjA2MywiaWF0IjoxNzc2OTY1MTYzfQ.sJ56ylKbmdNPzyyE94lcV4CGC0DEaHlhWEzJQEniibE" http://localhost:8888/api/user/a173edc5-a058-45fa-92da-51f60e07e6c9
+{"status":true,"message":"success get user","data":{"id":"a173edc5-a058-45fa-92da-51f60e07e6c9","name":"user","email":"user1234@gmail.com","telp_number":"08123456789","role":"user","image_url":"","is_verified":true}}% 
+
+
+```
+
+### Challenge B -- `GET /users`
+
+> Ambil semua user. Kembalikan array JSON.
+
+```go
+
+// controller
+func (c *userController) GetUserByID(ctx *gin.Context) {
+	userId := ctx.Param("id")
+
+	result, err := c.userService.GetUserById(ctx.Request.Context(), userId)
+	if err != nil {
+		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_GET_USER, err.Error(), nil)
+		ctx.JSON(http.StatusNotFound, res)
+		return
+	}
+
+	res := utils.BuildResponseSuccess(dto.MESSAGE_SUCCESS_GET_USER, result)
+	ctx.JSON(http.StatusOK, res)
+}
+```
+
+**Hasil Challenge B**
+
+```
+❯ curl -s http://localhost:8888/api/user
+{"code":200,"status":"success","message":"success get list user","data":[{"id":"0106f39b-531b-4d56-9c08-c0b5728eeed2","name":"Ata","email":"ttttttt@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"2093594c-b309-46d5-91b8-cb186ceb3f3d","name":"cinta","email":"c@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"33108014-4b45-4b58-811f-fbb63391d67e","name":"Ata","email":"b@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"51bc5a53-7c65-44d3-b2b1-3b1ab546d8d5","name":"cinta","email":"f@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"85079114-26a0-4e07-ab87-cc52e4e5dc36","name":"Ata","email":"a@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"909dbe9b-a610-40e2-a350-b3b5880499a0","name":"cinta","email":"d@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"a173edc5-a058-45fa-92da-51f60e07e6c9","name":"user","email":"user1234@gmail.com","telp_number":"08123456789","role":"user","image_url":"","is_verified":true},{"id":"c9946870-cd28-43e9-b373-825ccffec7b8","name":"Ata","email":"ata@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"d1a08f60-0f96-465d-92eb-44e6eb3dd85e","name":"cinta","email":"e@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"efd7902a-53b8-4dcb-877e-99c4988aa9be","name":"admin","email":"admin1234@gmail.com","telp_number":"08123456789","role":"admin","image_url":"","is_verified":true}],"pagination":{"page":1,"per_page":10,"max_page":1,"total":10}}%  
+```
+
 # Materi Backend Camin ALPRO
 
 ---
@@ -812,7 +866,8 @@ go mod tidy
 # dan menghapus dependency yang tidak dipakai.
 
 # Jalankan seluruh stack dengan Docker
-docker-compose up -d
+# docker-compose up -d (sudah deprecrated)
+docker compose up -d
 
 # Jalankan migrasi database
 make migrate
@@ -1098,6 +1153,12 @@ func (ctrl *UserController) GetUserByID(c *gin.Context) {
 }
 ```
 
+> Hasil Challenge A
+```
+❯ curl -s http://localhost:8888/api/user
+{"code":200,"status":"success","message":"success get list user","data":[{"id":"0106f39b-531b-4d56-9c08-c0b5728eeed2","name":"Ata","email":"ttttttt@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"2093594c-b309-46d5-91b8-cb186ceb3f3d","name":"cinta","email":"c@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"33108014-4b45-4b58-811f-fbb63391d67e","name":"Ata","email":"b@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"51bc5a53-7c65-44d3-b2b1-3b1ab546d8d5","name":"cinta","email":"f@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"85079114-26a0-4e07-ab87-cc52e4e5dc36","name":"Ata","email":"a@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"909dbe9b-a610-40e2-a350-b3b5880499a0","name":"cinta","email":"d@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"a173edc5-a058-45fa-92da-51f60e07e6c9","name":"user","email":"user1234@gmail.com","telp_number":"08123456789","role":"user","image_url":"","is_verified":true},{"id":"c9946870-cd28-43e9-b373-825ccffec7b8","name":"Ata","email":"ata@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"d1a08f60-0f96-465d-92eb-44e6eb3dd85e","name":"cinta","email":"e@test.com","telp_number":"","role":"user","image_url":"","is_verified":false},{"id":"efd7902a-53b8-4dcb-877e-99c4988aa9be","name":"admin","email":"admin1234@gmail.com","telp_number":"08123456789","role":"admin","image_url":"","is_verified":true}],"pagination":{"page":1,"per_page":10,"max_page":1,"total":10}}%  
+```
+
 > [!NOTE]
 > - `strconv.Atoi(...)` -- Mengonversi **string ke integer** (Atoi = "ASCII to Integer"). Karena URL parameter selalu berupa string, kita perlu mengonversinya ke angka.
 > - `c.Param("id")` -- Mengambil nilai URL parameter `:id` dari request. Misalnya jika URL-nya `/users/5`, maka `c.Param("id")` mengembalikan `"5"` (string).
@@ -1109,27 +1170,29 @@ func (ctrl *UserController) GetUserByID(c *gin.Context) {
 > Ambil semua user. Kembalikan array JSON.
 
 ```go
-// repository
-func (r *UserRepository) FindAll() ([]entities.User, error) {
-    var users []entities.User
-    err := r.db.Find(&users).Error
-    return users, err
-}
-
-// service
-func (s *UserService) GetAllUsers() ([]entities.User, error) {
-    return s.repo.FindAll()
-}
 
 // controller
-func (ctrl *UserController) GetAllUsers(c *gin.Context) {
-    users, err := ctrl.service.GetAllUsers()
-    if err != nil {
-        utils.ErrorResponse(c, http.StatusInternalServerError, "Gagal mengambil data")
-        return
-    }
-    utils.SuccessResponse(c, http.StatusOK, "OK", users)
+func (c *userController) GetUserByID(ctx *gin.Context) {
+	userId := ctx.Param("id")
+
+	result, err := c.userService.GetUserById(ctx.Request.Context(), userId)
+	if err != nil {
+		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_GET_USER, err.Error(), nil)
+		ctx.JSON(http.StatusNotFound, res)
+		return
+	}
+
+	res := utils.BuildResponseSuccess(dto.MESSAGE_SUCCESS_GET_USER, result)
+	ctx.JSON(http.StatusOK, res)
 }
+```
+
+> Hasil Challenge B
+```
+❯ curl -s -X POST http://localhost:8888/api/auth/login -H "Content-Type: application/json" -d '{"email":"user1234@gmail.com","password":"user1234"}'
+{"status":true,"message":"success login","data":{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTE3M2VkYzUtYTA1OC00NWZhLTkyZGEtNTFmNjBlMDdlNmM5Iiwicm9sZSI6InVzZXIiLCJpc3MiOiJUZW1wbGF0ZSIsImV4cCI6MTc3Njk2NjA2MywiaWF0IjoxNzc2OTY1MTYzfQ.sJ56ylKbmdNPzyyE94lcV4CGC0DEaHlhWEzJQEniibE","refresh_token":"aTAiWunuFfsoc0hQQ3MQphBLie8/+MTu4MMopA+mBgg=","role":"user"}}% 
+❯ curl -s -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTE3M2VkYzUtYTA1OC00NWZhLTkyZGEtNTFmNjBlMDdlNmM5Iiwicm9sZSI6InVzZXIiLCJpc3MiOiJUZW1wbGF0ZSIsImV4cCI6MTc3Njk2NjA2MywiaWF0IjoxNzc2OTY1MTYzfQ.sJ56ylKbmdNPzyyE94lcV4CGC0DEaHlhWEzJQEniibE" http://localhost:8888/api/user/a173edc5-a058-45fa-92da-51f60e07e6c9
+{"status":true,"message":"success get user","data":{"id":"a173edc5-a058-45fa-92da-51f60e07e6c9","name":"user","email":"user1234@gmail.com","telp_number":"08123456789","role":"user","image_url":"","is_verified":true}}% 
 ```
 
 > [!WARNING]

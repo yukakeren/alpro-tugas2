@@ -19,6 +19,7 @@ type (
 	UserController interface {
 		Me(ctx *gin.Context)
 		GetAllUser(ctx *gin.Context)
+		GetUserByID(ctx *gin.Context)
 		Update(ctx *gin.Context)
 		Delete(ctx *gin.Context)
 	}
@@ -65,6 +66,20 @@ func (c *userController) Me(ctx *gin.Context) {
 	if err != nil {
 		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_GET_USER, err.Error(), nil)
 		ctx.JSON(http.StatusBadRequest, res)
+		return
+	}
+
+	res := utils.BuildResponseSuccess(dto.MESSAGE_SUCCESS_GET_USER, result)
+	ctx.JSON(http.StatusOK, res)
+}
+
+func (c *userController) GetUserByID(ctx *gin.Context) {
+	userId := ctx.Param("id")
+
+	result, err := c.userService.GetUserById(ctx.Request.Context(), userId)
+	if err != nil {
+		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_GET_USER, err.Error(), nil)
+		ctx.JSON(http.StatusNotFound, res)
 		return
 	}
 

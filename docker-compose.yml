@@ -8,6 +8,8 @@ services:
       - .:/app
     ports:
       - ${GOLANG_PORT:-8888}:8888
+    env_file:
+      - .env
     networks:
       - app-network
 
@@ -27,16 +29,15 @@ services:
   postgres:
     hostname: postgres
     container_name: ${APP_NAME:-go-gin-clean-starter}-db
-    image: postgres:latest
+    image: postgres:17
     ports:
-      - ${DB_PORT}:5433
+      - "${DB_PORT}:5432"
     volumes:
-      - ./docker/postgresql/tmp:/var/lib/postgresql/data
-      - app-data:/var/lib/postgresql/data
+      - app-data:/var/lib/postgresql
     environment:
-      - POSTGRES_USER=${DB_USER}
-      - POSTGRES_PASSWORD=${DB_PASS}
-      - POSTGRES_DB=${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
     networks:
       - app-network
 
